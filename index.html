@@ -459,10 +459,10 @@ function doShoe(x,y,ang,side){
   const cx=x-Math.sin(ang)*off*side, cy=y+Math.cos(ang)*off*side;
   const a=ang+side*0.05;
   const sdf=(U,V)=>{
-    const vv=V*side - side*0.5*k;
-    const toe=ell(U-8.2*k,vv,10.6*k,6.9*k);
-    const heel=ell(U+9.6*k,vv,5.9*k,5.0*k);
-    const mid=cap(U,vv,-4.5*k,0,3.5*k,0,4.2*k);
+    const vv=V*side - side*0.4*k;
+    const toe=ell(U-7.8*k,vv,11.6*k,7.3*k);
+    const heel=ell(U+9.8*k,vv,6.5*k,5.5*k);
+    const mid=cap(U,vv,-4.2*k,0,3.2*k,0,4.7*k);
     return Math.min(toe,heel,mid);
   };
   press(cx,cy,a,L*0.62+2.5,4.3,sdf,{soft:1.7,rimW:2.3,rimAmp:1.25,depthMod:(u,v)=>{
@@ -1002,17 +1002,20 @@ function stampName(){
   const d=new Date(), p=n=>String(n).padStart(2,'0');
   return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes());
 }
+const IS_MOBILE=(/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent))||(navigator.maxTouchPoints>1 && /Macintosh/.test(navigator.userAgent));
 async function deliver(blob,filename,okMsg){
   const type=blob.type||'application/octet-stream';
-  try{
-    const file=new File([blob],filename,{type:type});
-    if(navigator.canShare && navigator.canShare({files:[file]})){
-      await navigator.share({files:[file],title:'ASSEMBLE 눈밭',text:'ASSEMBLE CrossFit · MERRY WODMAS'});
-      toast('공유했어요 ✦');
-      return;
+  if(IS_MOBILE){
+    try{
+      const file=new File([blob],filename,{type:type});
+      if(navigator.canShare && navigator.canShare({files:[file]})){
+        await navigator.share({files:[file],title:'ASSEMBLE 눈밭',text:'ASSEMBLE CrossFit · MERRY WODMAS'});
+        toast('공유했어요 ✦');
+        return;
+      }
+    }catch(e){
+      if(e && e.name==='AbortError') return;
     }
-  }catch(e){
-    if(e && e.name==='AbortError') return;
   }
   try{
     const url=URL.createObjectURL(blob);
@@ -1234,8 +1237,8 @@ async function runDemo(){
   const drag=async(x0,y0,x1,y1,n)=>{ n=n||24; ptrDown({x:x0,y:y0}); await sl(20); for(let i=1;i<=n;i++){ ptrMove({x:x0+(x1-x0)*i/n, y:y0+(y1-y0)*i/n}); await sl(10); } await sl(20); ptrUp(); await sl(90); };
   const tap=async(x,y)=>{ ptrDown({x:x,y:y}); await sl(40); ptrUp(); await sl(110); };
   sel('finger');
-  await drag(0.03*W,0.855*H, 0.09*W,0.83*H, 10);
-  await drag(0.09*W,0.83*H, 0.16*W,0.86*H, 10);
+  await drag(0.30*W,0.885*H, 0.345*W,0.86*H, 10);
+  await drag(0.345*W,0.86*H, 0.39*W,0.885*H, 10);
   sel('chalk');
   await drag(0.09*W,0.30*H, 0.27*W,0.27*H, 14);
   sel('shoe');
@@ -1250,7 +1253,7 @@ async function runDemo(){
   await tap(0.735*W,0.845*H);
   sel('plate');
   await tap(0.885*W,0.77*H);
-  await drag(0.862*W,0.285*H, 0.93*W,0.475*H, 18);
+  await drag(0.905*W,0.33*H, 0.955*W,0.475*H, 18);
   sel('sled');
   strokes+=0;
   await sl(120);
