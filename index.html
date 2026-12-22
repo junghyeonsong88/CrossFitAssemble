@@ -1051,9 +1051,9 @@ function startVideo(){
     if(soundOn && recDest && recDest.stream && recDest.stream.getAudioTracks().length){
       try{ stream.addTrack(recDest.stream.getAudioTracks()[0].clone()); }catch(e){}
     }
-    const cands=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'];
+    const cands=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4'];
     for(const m of cands){ if(window.MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)){ mime=m; break; } }
-    try{ rec=mime?new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000}):new MediaRecorder(stream); }
+    try{ rec=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream); }
     catch(e1){ rec=new MediaRecorder(stream); }
   }catch(e){ toast('녹화를 시작할 수 없어요'); return; }
   const videoBtn=utilBtns.video;
