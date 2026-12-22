@@ -1057,8 +1057,13 @@ function startVideo(){
     catch(e1){ rec=new MediaRecorder(stream); }
   }catch(e){ toast('녹화를 시작할 수 없어요'); return; }
   const videoBtn=utilBtns.video;
-  rec.ondataavailable=e=>{ if(e.data && e.data.size) parts.push(e.data); };
+  const rlog=(window.__assembleRecLog=window.__assembleRecLog||[]);
+  rlog.push(['init', mime, rec.state, Date.now()]);
+  rec.onstart=()=>rlog.push(['onstart', rec.state, Date.now()]);
+  rec.onerror=ev=>rlog.push(['onerror', ev && ev.error && ev.error.name, ev && ev.error && ev.error.message]);
+  rec.ondataavailable=e=>{ rlog.push(['data', e.data && e.data.size, Date.now()]); if(e.data && e.data.size) parts.push(e.data); };
   rec.onstop=()=>{
+    rlog.push(['onstop', parts.length, rec.state, rec.error && rec.error.name, Date.now()]);
     clearInterval(drawTimer); clearInterval(hudTimer);
     body.classList.remove('recording');
     videoBtn.classList.remove('rec'); videoBtn.style.removeProperty('--p'); videoBtn.disabled=false;
@@ -1078,7 +1083,8 @@ function startVideo(){
   videoBtn.classList.add('rec'); videoBtn.disabled=true;
   videoBtn.setAttribute('aria-label','8초 영상 녹화 중');
   body.classList.add('recording');
-  try{ rec.start(); }catch(e){ clearInterval(drawTimer); clearInterval(hudTimer); videoBtn.classList.remove('rec'); videoBtn.disabled=false; toast('녹화를 시작할 수 없어요'); return; }
+  try{ rec.start(); }catch(e){ rlog.push(['start-err', String(e)]); clearInterval(drawTimer); clearInterval(hudTimer); videoBtn.classList.remove('rec'); videoBtn.disabled=false; toast('녹화를 시작할 수 없어요'); return; }
+  rlog.push(['started', rec.state, stream.getTracks().map(t=>t.kind+':'+t.readyState+':'+(t.muted?'m':'u')).join(','), Date.now()]);
   recState=rec;
   toast('● 8초 영상 녹화 중… 눈밭에 자국을 남겨보세요', 8000);
   setTimeout(()=>{ if(recState===rec && rec.state!=='inactive'){ try{ rec.stop(); }catch(e){} } }, 8000);
