@@ -42,6 +42,9 @@ body[data-mode=live] #hud{opacity:1}
 .tbtn .lbl{display:inline}
 body.rec #btnVideo{opacity:.45;pointer-events:none}
 body.rec #btnVideo .lbl{color:#ffd3ce}
+body.rec #btnVideoM{opacity:.55;pointer-events:none}
+body.rec #btnVideoM .dot{animation:recpulse .8s ease-in-out infinite}
+@keyframes recpulse{50%{opacity:.25}}
 
 /* trays (desktop) */
 .tray{position:absolute;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;padding:10px 6px;border-radius:999px;
@@ -67,6 +70,29 @@ body.rec #btnVideo .lbl{color:#ffd3ce}
 #trayM .tray-in{display:flex;gap:8px;padding:0 8px;width:max-content}
 #trayM .chip{width:52px;height:52px;touch-action:pan-x}
 #trayM .chip canvas{width:40px;height:40px}
+
+/* capture cluster (mobile shutter + 5s video) */
+#captureBar{display:none;width:100%;pointer-events:auto}
+#captureBar .cap-grid{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+#captureBar .cap-c{display:flex;flex-direction:column;align-items:center;gap:2px}
+#captureBar .cap-r{display:flex;justify-content:flex-start;padding-left:14px;align-self:start;margin-top:17px}
+.shutter{appearance:none;-webkit-appearance:none;position:relative;width:72px;height:72px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  filter:drop-shadow(0 6px 16px rgba(0,0,0,.5));transition:transform .09s ease}
+.shutter .sh-ring{width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(8,14,11,.26);
+  border:4px solid rgba(255,255,255,.96);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:inset 0 0 0 3px rgba(0,0,0,.25)}
+.shutter .sh-core{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 36% 28%, #fffdf8 0%, #f3ecdc 62%, #d8ceb8 100%);
+  box-shadow:0 2px 6px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.95)}
+.shutter .sh-core svg{width:25px;height:25px;color:#c9302a;display:block}
+.shutter:active{transform:scale(.9)}
+.shutter.snap{animation:snapPop .22s ease-out}
+@keyframes snapPop{0%{transform:scale(.9)}55%{transform:scale(1.05)}100%{transform:scale(1)}}
+.sh-cap{font-weight:800;font-size:10.5px;line-height:1;letter-spacing:.1em;color:rgba(255,255,255,.94);text-shadow:0 1px 3px rgba(0,0,0,.85)}
+.vidbtn{appearance:none;-webkit-appearance:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 13px;border-radius:999px;white-space:nowrap;
+  border:1px solid rgba(255,255,255,.26);background:rgba(10,16,13,.6);color:#fff;font-weight:800;font-size:12px;letter-spacing:-.01em;line-height:1;cursor:pointer;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 16px rgba(0,0,0,.42);text-shadow:0 1px 2px rgba(0,0,0,.45);transition:transform .1s ease,opacity .2s ease}
+.vidbtn:active{transform:scale(.94)}
+.vidbtn .dot{width:10px;height:10px;border-radius:50%;background:#e04338;box-shadow:0 0 0 2px rgba(255,255,255,.28), 0 0 8px rgba(224,67,56,.85);flex:none}
 
 /* wall switch */
 #switch{pointer-events:auto;position:absolute;right:98px;top:50%;transform:translateY(-50%);width:54px;height:88px;border-radius:11px;padding:6px 0;
@@ -128,6 +154,9 @@ input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;bac
 #toast{position:absolute;left:50%;top:calc(var(--safeT) + 74px);transform:translateX(-50%) translateY(-6px);padding:10px 16px;border-radius:999px;background:rgba(8,13,10,.86);color:#fff;font-size:13px;font-weight:700;
   border:1px solid rgba(255,255,255,.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .25s ease, transform .25s ease;pointer-events:none;white-space:nowrap;max-width:calc(100vw - 28px);overflow:hidden;text-overflow:ellipsis;z-index:30}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:40}
+#flash.go{animation:shutterFlash .17s ease-out}
+@keyframes shutterFlash{0%{opacity:0}14%{opacity:.95}100%{opacity:0}}
 #recChip{position:absolute;left:50%;top:calc(var(--safeT) + 16px);transform:translateX(-50%);display:none;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(190,40,34,.92);color:#fff;
   font-weight:800;font-size:12px;letter-spacing:.03em;box-shadow:0 6px 18px rgba(0,0,0,.4);pointer-events:none;z-index:25}
 body.rec #recChip{display:flex}
@@ -169,10 +198,9 @@ body[data-mode=live] #intro{opacity:0;visibility:hidden;pointer-events:none}
   #toolsLeft{gap:6px}
   #toolsLeft .tbtn{width:38px;height:38px;padding:0}
   .tbtn .lbl{display:none}
-  #toolsRight{right:max(8px,var(--safeR));top:calc(max(8px,var(--safeT)) + 84px);flex-direction:column;gap:8px}
-  #toolsRight .tbtn{width:46px;height:46px;padding:0}
-  #toolsRight .tbtn.primary{width:46px;height:46px;padding:0;box-shadow:0 6px 16px rgba(150,28,22,.5)}
+  #toolsRight{display:none}
   .tray{display:none}
+  #captureBar{display:block}
   #trayM{display:block}
   #switch{right:max(8px,var(--safeR));top:max(8px,var(--safeT));transform:none;width:46px;height:76px;padding:5px 0}
   #switch .rocker{width:28px;height:38px}
@@ -180,12 +208,12 @@ body[data-mode=live] #intro{opacity:0;visibility:hidden;pointer-events:none}
   body[data-light=on] #switch .rocker i{top:3px}
   body[data-light=off] #switch .rocker i{top:15px}
   #switch:active{transform:scale(.96)}
-  #dock{left:8px;right:8px;transform:none;max-width:none;bottom:calc(8px + var(--safeB));gap:8px;align-items:stretch}
-  #dock .ctl{width:100%;justify-content:space-between;padding:5px 8px;gap:4px}
-  .seg button{padding:8px 8px;font-size:11.5px}
-  .chipbtn{padding:0 8px;font-size:11px;height:30px;gap:4px}
+  #dock{left:8px;right:8px;transform:none;max-width:none;bottom:calc(8px + var(--safeB));gap:6px;align-items:stretch}
+  #dock .ctl{width:100%;justify-content:space-between;padding:4px 8px;gap:4px}
+  .seg button{padding:7px 8px;font-size:11.5px}
+  .chipbtn{padding:0 8px;font-size:11px;height:28px;gap:4px}
   .size{padding-left:0;font-size:11px;gap:4px}
-  .size input[type=range]{width:62px}
+  .size input[type=range]{width:62px;height:22px}
   .size .szv{display:none}
   #selbar{gap:4px;padding:5px 6px;max-width:calc(100vw - 12px)}
   #selbar .nm{display:none}
@@ -234,8 +262,8 @@ body[data-mode=live] #intro{opacity:0;visibility:hidden;pointer-events:none}
     <button type="button" class="tbtn" id="btnVideo" title="5초 영상 저장" aria-label="5초 영상 저장">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="M15.5 10.5l5-3v9l-5-3z"/></svg><span class="lbl">5초 영상</span>
     </button>
-    <button type="button" class="tbtn primary" id="btnSave" title="사진 저장" aria-label="사진 저장">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 11L12 15.5 16.5 11"/><path d="M5 19.5h14"/></svg><span class="lbl">사진 저장</span>
+    <button type="button" class="tbtn primary" id="btnSave" title="사진 찍기 (PNG 저장)" aria-label="사진 찍기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.5-2h4.8l1.5 2h1.6A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.6"/></svg><span class="lbl">사진 찍기</span>
     </button>
   </div>
 
@@ -259,6 +287,22 @@ body[data-mode=live] #intro{opacity:0;visibility:hidden;pointer-events:none}
       </button>
       <label class="size"><span>크기</span><input id="sizeRange" type="range" min="40" max="260" step="1" value="100" aria-label="트리 크기"><span class="szv" id="sizeVal">100</span></label>
     </div>
+    <div id="captureBar" role="group" aria-label="촬영">
+      <div class="cap-grid">
+        <div class="cap-l"></div>
+        <div class="cap-c">
+          <button type="button" id="shutterBtn" class="shutter" aria-label="사진 찍기" title="사진 찍기">
+            <span class="sh-ring"><span class="sh-core"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.5-2h4.8l1.5 2h1.6A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.6"/></svg></span></span>
+          </button>
+          <span class="sh-cap" aria-hidden="true">사진</span>
+        </div>
+        <div class="cap-r">
+          <button type="button" id="btnVideoM" class="vidbtn" aria-label="5초 영상 저장" title="5초 영상 저장">
+            <span class="dot"></span><span>5초 영상</span>
+          </button>
+        </div>
+      </div>
+    </div>
     <div id="trayM"><div class="tray-in" id="trayMIn"></div></div>
   </div>
 
@@ -274,6 +318,7 @@ body[data-mode=live] #intro{opacity:0;visibility:hidden;pointer-events:none}
   <div id="hint" role="status"></div>
   <div id="toast" role="status"></div>
   <div id="recChip">● REC 5.0s</div>
+  <div id="flash" aria-hidden="true"></div>
 </div>
 
 <div id="intro">
@@ -321,6 +366,24 @@ function poly(g, pts){ g.beginPath(); for(var i=0;i<pts.length;i++){ if(i) g.lin
 function hexRGB(hex){ hex = hex.replace('#',''); if(hex.length===3) hex = hex[0]+hex[0]+hex[1]+hex[1]+hex[2]+hex[2]; return [parseInt(hex.slice(0,2),16), parseInt(hex.slice(2,4),16), parseInt(hex.slice(4,6),16)]; }
 function rgba(hex, a){ var c = hexRGB(hex); return 'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')'; }
 function mulberry(seed){ var s = seed>>>0; return function(){ s = (s*1664525 + 1013904223)>>>0; return s / 4294967296; }; }
+/* metric-based arc text over the top arc (centered at -PI/2): glyph widths + tracking → no overlap */
+function arcTextTop(g, text, radius, font, fill, tracking){
+  g.save(); g.font = font; g.fillStyle = fill; g.textAlign = 'center'; g.textBaseline = 'middle';
+  var ws = [], total = 0, i;
+  for (i=0;i<text.length;i++){ var w = g.measureText(text[i]).width + tracking; ws.push(w); total += w; }
+  total -= tracking;
+  var a = -Math.PI/2 - (total / radius) / 2;
+  for (i=0;i<text.length;i++){
+    var mid = a + (ws[i] / 2) / radius;
+    var ch = text[i];
+    if (ch !== ' '){
+      var x = Math.cos(mid) * radius, y = Math.sin(mid) * radius;
+      g.save(); g.translate(x, y); g.rotate(mid + Math.PI/2); g.fillText(ch, 0, 0); g.restore();
+    }
+    a += ws[i] / radius;
+  }
+  g.restore();
+}
 function arcText(g, text, cx, cy, radius, centerAng, totalAng, flip, font, fill){
   g.save(); g.font = font; g.fillStyle = fill; g.textAlign = 'center'; g.textBaseline = 'middle';
   var n = text.length;
@@ -373,6 +436,26 @@ function playClick(){
     var og = ac.createGain(); og.gain.setValueAtTime(0.22, t); og.gain.exponentialRampToValueAtTime(0.0001, t+0.1);
     o.connect(og); og.connect(ac.destination); o.start(t); o.stop(t+0.14);
   }catch(_){}
+}
+function playShutter(){
+  var ac = audioCtx(); if (!ac) return;
+  var t = ac.currentTime;
+  try{
+    var len = Math.floor(ac.sampleRate * 0.05);
+    var buf = ac.createBuffer(1, len, ac.sampleRate); var d = buf.getChannelData(0);
+    for(var i=0;i<len;i++){ d[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 4); }
+    function snapAt(at, freq, vol){
+      var src = ac.createBufferSource(); src.buffer = buf;
+      var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = 1.2;
+      var g = ac.createGain(); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.045);
+      src.connect(bp); bp.connect(g); g.connect(ac.destination); src.start(at);
+    }
+    snapAt(t, 3200, 0.5); snapAt(t + 0.045, 1400, 0.36);
+  }catch(_){}
+}
+function flashShutter(){
+  var f = $('#flash'); if (!f) return;
+  f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
 }
 function bellNote(ac, freq, when, dur, vol){
   var partials = [[1,1],[2.0,0.32],[3.01,0.16],[4.17,0.07]];
@@ -617,12 +700,13 @@ function sprBadgePR(){
   g.fillStyle = grad; g.fill();
   g.lineWidth = 4; g.strokeStyle = 'rgba(255,242,222,.9)'; circle(g,0,0,110); g.stroke();
   g.setLineDash([4,9]); g.lineWidth = 3; g.strokeStyle = 'rgba(255,242,222,.75)'; circle(g,0,0,101); g.stroke(); g.setLineDash([]);
-  arcText(g,'CROSSFIT ASSEMBLE', 0,0, 96, -Math.PI/2, Math.PI*0.98, false, '800 17.5px Arial, "Arial Black", sans-serif', 'rgba(255,242,228,.96)');
+  // seal ring text: per-glyph metric spacing so letters never collide
+  arcTextTop(g, 'CROSSFIT · ASSEMBLE', 88, '800 13.5px Arial, "Helvetica Neue", sans-serif', 'rgba(255,242,228,.98)', 2.2);
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = '900 96px '+F_BLACK;
-  g.fillStyle = 'rgba(0,0,0,.3)'; g.fillText('PR!', 3, 24);
-  g.fillStyle = '#fff6e6'; g.fillText('PR!', 0, 20, 190);
-  g.font = '800 15px Arial, sans-serif'; g.fillStyle = 'rgba(255,242,226,.92)'; g.fillText('PERSONAL RECORD', 0, 84, 168);
+  g.font = '900 86px '+F_BLACK;
+  g.fillStyle = 'rgba(0,0,0,.3)'; g.fillText('PR!', 3, 16);
+  g.fillStyle = '#fff6e6'; g.fillText('PR!', 0, 12, 184);
+  g.font = '800 11px Arial, "Helvetica Neue", sans-serif'; g.fillStyle = 'rgba(255,242,226,.94)'; g.fillText('PERSONAL RECORD', 0, 74, 124);
   return c;
 }
 function sprBadgeMerry(){
@@ -1709,6 +1793,13 @@ function bindUI(){
   });
   $('#btnSave').addEventListener('click', exportPNG);
   $('#btnVideo').addEventListener('click', toggleVideo);
+  var sh = $('#shutterBtn');
+  if (sh) sh.addEventListener('click', function(){
+    sh.classList.remove('snap'); void sh.offsetWidth; sh.classList.add('snap');
+    exportPNG();
+  });
+  var vm = $('#btnVideoM');
+  if (vm) vm.addEventListener('click', toggleVideo);
   // switch
   $('#switch').addEventListener('click', function(){ setLight(S.light !== 'on'); });
   // dock
@@ -1805,6 +1896,7 @@ function deliverBlob(blob, name, title, text){
 }
 function exportPNG(){
   if (S.mode !== 'live') return;
+  flashShutter(); playShutter();
   var es = Math.max(1, Math.min(3, 2400 / Math.max(W, H)));
   var ec = mk(W*es, H*es); var ectx = ec.getContext('2d');
   try{
